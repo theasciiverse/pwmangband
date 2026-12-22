@@ -107,6 +107,9 @@ files (`common/net-win.c`, `server/sched-win.c`) and `WINDOWS` plus
 - `src/common/h-basic.h`: GCC and clang use `<stdbool.h>` on Windows;
   upstream's `char` bool (for Borland) made `mode & QUIVER_TAGS` (256)
   false in `client/ui-object.c`.
+- `src/server/sched-win.c`: the `timeSetEvent()` callback takes
+  `DWORD_PTR` arguments, as Windows declares it (64-bit; GCC 15 refuses
+  the old `DWORD` ones).
 - The release job starts the staged server and waits for "Server is
   running"; the client needs a console and is not run there.
 
