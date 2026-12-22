@@ -1550,14 +1550,18 @@ bool dir_create(const char *path)
 
 	#ifdef WINDOWS
     /* If we're on windows, we need to skip past the "C:" part. */
-    if (isalpha(path[0]) && path[1] == ':') path += 2;
+    /* Asciiverse: only while scanning; the parents keep their drive */
+    ptr = path;
+    if (isalpha(path[0]) && path[1] == ':') ptr += 2;
+	#else
+    ptr = path;
 	#endif
 
     /*
      * Iterate through the path looking for path segments. At each step,
      * create the path segment if it doesn't already exist.
      */
-    for (ptr = path; *ptr; ptr++)
+    for (; *ptr; ptr++)
     {
         if (*ptr == PATH_SEPC)
         {

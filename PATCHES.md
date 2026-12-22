@@ -110,6 +110,11 @@ files (`common/net-win.c`, `server/sched-win.c`) and `WINDOWS` plus
 - `src/server/sched-win.c`: the `timeSetEvent()` callback takes
   `DWORD_PTR` arguments, as Windows declares it (64-bit; GCC 15 refuses
   the old `DWORD` ones).
+- `src/common/z-file.c`: `dir_create()` on Windows skipped the drive
+  letter for the whole path, so a missing folder under `C:` was made on
+  the drive of the current folder instead (the server then could not
+  open its daily log and crashed on the next line it logged). The drive
+  is now only skipped while looking for the folders to make.
 - The release job starts the staged server and waits for "Server is
   running"; the client needs a console and is not run there.
 
