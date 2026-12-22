@@ -70,15 +70,48 @@ beside the programs":
   `/usr/share/pwmangband`.
 - `asciiverse/record-preview.py`, `asciiverse/pwmangband.cast`: the
   catalog preview, 100x30.
-- `.github/workflows/release.yml`: builds all of it on a tag.
+- `.github/workflows/release.yml`: builds all of it on a tag. macOS
+  builds both architectures on the Intel runner (`configure --host` for
+  arm64).
+
+## Windows (since v1.6.2.3-av.2)
+
+Windows x64 and ARM64 archives (`pwmangband-<target>.zip`): the server,
+the curses client in the Windows console and the start program, built in
+MSYS2 (UCRT64 gcc, CLANGARM64 clang) and linked statically, the client
+against PDCurses 3.9 (`asciiverse/win-pdcurses.sh`, pinned, wide
+characters and UTF-8). Upstream builds its Windows programs with Borland
+C++ Builder; `asciiverse/build.sh` compiles the Unix source lists from
+`src/Makefile.src` instead, with upstream's Windows network and scheduler
+files (`common/net-win.c`, `server/sched-win.c`) and `WINDOWS` plus
+`WIN32_CONSOLE_MODE` defined.
+
+- `asciiverse/pwmangband-play.c` (new): `pwmangband-play.exe`, what av
+  starts, doing what `pwmangband-play` does: the first game copies
+  `mangband.cfg` with the same changes, the server runs in the data folder
+  in its own process group (logging to
+  `%LOCALAPPDATA%\asciiverse\pwmangband-server.log`), the port search and
+  the joining of a game already running are the same, and when the client
+  ends the server gets Ctrl-Break, which it answers by saving everything
+  (upstream's `ctrl_handler()`), as SIGTERM on Unix. Closing the console
+  window reaches the server the same way. With arguments it runs just the
+  client.
+- `src/common/config.h`: the private user folder (`PRIVATE_USER_PATH`)
+  is used in the console edition too; `src/common/z-file.c`:
+  `player_data_path()` is `%APPDATA%\pwmangband` there, and
+  `exe_lib_path()` finds `lib\` beside the `.exe` through
+  `GetModuleFileNameA()`. Upstream's `USE_PRIVATE_PATHS` keeps `save` and
+  `scores` inside that folder, as on Unix.
+- `src/client/conf.c`: the client's settings are `mangclient.ini` in that
+  folder (upstream: beside the `.exe` or in the user profile).
+- `src/common/h-basic.h`: GCC and clang use `<stdbool.h>` on Windows;
+  upstream's `char` bool (for Borland) made `mode & QUIVER_TAGS` (256)
+  false in `client/ui-object.c`.
+- The release job starts the staged server and waits for "Server is
+  running"; the client needs a console and is not run there.
 
 ## Not built
 
-- Windows: upstream's Windows clients are a Win32 GUI (`main-win.c`) and
-  an SDL one, built with Borland C++ Builder (`src/makefile.*`); there is
-  also a Borland curses client (`src/makefile.gcu`, PDCurses). A console
-  build for the catalog would mean MinGW plus PDCurses for the client and
-  the Windows server, with the same path changes for `%APPDATA%`.
 - The SDL, SDL2 and X11 clients, the Cocoa app, the Android port, sound.
 
 ## Known upstream quirks

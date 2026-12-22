@@ -147,7 +147,10 @@
 
 #include <ctype.h>
 #include <stdint.h>
-/*#include <stdbool.h>*/
+/* Asciiverse: GCC and clang (MinGW) have stdbool; Borland does not */
+#if defined(__GNUC__) || defined(__clang__)
+#include <stdbool.h>
+#endif
 #include <errno.h>
 #include <assert.h>
 

@@ -1446,6 +1446,14 @@ const char *player_data_path(void)
     const char *home = getenv("HOME");
 
     if (path[0]) return path;
+#ifdef WINDOWS
+    /* Asciiverse: in the Windows console edition, %APPDATA%\pwmangband */
+    if (getenv("APPDATA"))
+    {
+        strnfmt(path, sizeof(path), "%s\\pwmangband", getenv("APPDATA"));
+        return path;
+    }
+#endif
     if (xdg && (xdg[0] == '/'))
         strnfmt(path, sizeof(path), "%s/pwmangband", xdg);
     else
@@ -1464,6 +1472,18 @@ bool exe_lib_path(char *buf, size_t len)
     char test[1024];
     size_t dirlen;
 
+#ifdef WINDOWS
+    /* Asciiverse: on Windows, beside the .exe as Windows reports it */
+    static char exe[1024];
+
+    if (!GetModuleFileNameA(NULL, exe, sizeof(exe))) return false;
+    slash = strrchr(exe, '\\');
+    if (!slash) return false;
+    dirlen = (size_t)(slash - exe);
+    if (dirlen + 6 > len) return false;
+    my_strcpy(buf, exe, dirlen + 1);
+    my_strcat(buf, "\\lib\\", len);
+#else
     if (!argv0) return false;
     slash = strrchr(argv0, '/');
     if (!slash) return false;
@@ -1471,6 +1491,7 @@ bool exe_lib_path(char *buf, size_t len)
     if (dirlen + 6 > len) return false;
     my_strcpy(buf, argv0, dirlen + 1);
     my_strcat(buf, "/lib/", len);
+#endif
     path_build(test, sizeof(test), buf, "customize");
     return dir_exists(test);
 }

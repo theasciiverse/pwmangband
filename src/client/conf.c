@@ -38,6 +38,12 @@ void conf_init(void* param)
     char path[MSG_LEN];
     HINSTANCE hInstance = param;
 
+#ifdef WIN32_CONSOLE_MODE
+    /* Asciiverse: the settings live in the player's data folder */
+    path_build(config_name, sizeof(config_name), player_data_path(), "mangclient.ini");
+    return;
+#endif
+
     /* Search for file in user directory */
     if (GetEnvironmentVariable("USERPROFILE", path, sizeof(path)))
     {
